@@ -13,4 +13,6 @@ Warnings!
 
 ![](https://user-images.githubusercontent.com/57373245/100476656-62c7dd00-30a3-11eb-9ff4-db81159113fd.jpg)
 
-Images courtesy of the sduino project: https://tenbaht.github.io/sduino/
+We'll also be using a CJMCU AD9833 module, from the same sources above. Again, the datasheet (and a handy app note from the manufacturer) is a key piece of reading that we'll need to become very familiar with. Copies can be found [here](https://github.com/prosper00/STM8-AD9833-Function-Generator/tree/main/doc)
+
+![](https://user-images.githubusercontent.com/57373245/100476800-c3571a00-30a3-11eb-93c6-82803209375f.jpg)
