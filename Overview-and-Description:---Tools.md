@@ -8,13 +8,13 @@ The very first package you're going to want to install is the 'build-essential' 
 
 We'll be installing/configuring a bunch of stuff, but before we do, let's take a look at the list of all the things we'll need, and describe what each one is and why we need it.
 
-1.  build-essential package
-2.  SDCC compiler.
-3.  GNU binutils - STM8 patch
-4.  OpenOCD
-5.  stm8flash
-6.  An editor of your choosing. There are many to select from; here I'll be using vim, and Geany.
-7.  ST Microelectronics Standard Peripheral Library
+1.  **build-essential package**
+2.  **SDCC compiler.**
+3.  **GNU binutils - STM8 patch**
+4.  **OpenOCD**
+5.  **stm8flash**
+6.  **An editor of your choosing. There are many to select from; here I'll be using vim, and Geany.**
+7.  **ST Microelectronics Standard Peripheral Library**
 
 ### 1\. build-essential
 
