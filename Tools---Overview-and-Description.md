@@ -9,11 +9,11 @@ The very first package you're going to want to install is the 'build-essential' 
 We'll be installing/configuring a bunch of stuff, but before we do, let's take a look at the list of all the things we'll need, and describe what each one is and why we need it.
 
 1.  build-essential package
-2.  SDCC compiler. 
+2.  SDCC compiler.
 3.  GNU binutils - STM8 patch
 4.  OpenOCD
 5.  stm8flash
-6.  An editor of your choosing. There are many to select from; here I'll be using vim, and Geany. 
+6.  An editor of your choosing. There are many to select from; here I'll be using vim, and Geany.
 7.  ST Microelectronics Standard Peripheral Library
 
 ### 1\. build-essential
@@ -26,12 +26,18 @@ apt install build-essential
 
 ### 2\. SDCC Compiler
 
-The compiler (and its included tools and libraries) are what take our C code and convert it into a binary machine language firmware file that will run on our STM8. There are lots of different compilers out there (such as the famous gcc CNU C Compiler), however, most don't support the STM8. SDCC does, in versions >= 3.7.0. Ubuntu has a package available which can be installed via 'apt install sdcc'. However, this version is several revisions out of date, and later versions of SDCC offer reduced output file sizes and better optimization. We'll obtain and build version 4.0.4.
+The compiler (and its included tools and libraries) are what take our C code and convert it into a binary machine language firmware file that will run on our STM8. There are lots of different compilers out there (such as the famous gcc CNU C Compiler), however, most don't support the STM8. SDCC does, in versions >= 3.7.0. Ubuntu has a package available which can be installed via 'apt install sdcc'. However, this version is several revisions out of date, and later versions of SDCC offer reduced output file sizes and better optimization. We'll install version 4.0.4.
 
 SDCC has some quirks and limitations, though:
 
 1.  It supports only plain C, and not C++. If you're familiar with Arduino, then you might find a lot of the object-oriented conventions used there are not available in SDCC. Frankly, I don't particularly care for C++ in a microcontroller anyway - it offers a lot of heavy duty features that are just unnecessary overkill and overly complex for a small microcontroller. C++ is a superset of C, which means there is a lot of common ground, and many of the basic features are shared.
 2.  Limited code optimization. SDCC (currently) doesn't do a great job of trimming out unused functions. This is a big deal on a small device with limited flash, like our STM8 target, ESPECIALLY when we use an abstraction library like the SPL (discussed below). When you use a library function in your project, SDCC will compile and include _everything_ else that's in the library file containing your function. Other compilers, like GCC, are intelligent enough to trim out all of the unused functions to keep your final output small. There are some workarounds available, which we'll have to adopt in our project, otherwise it won't end up fitting into our 8k of flash.
+
+http://sdcc.sourceforge.net/
+
+Binary 4.0 build:
+
+https://sourceforge.net/projects/sdcc/files/sdcc-linux-amd64/4.0.0/ (copy the 'share' and 'bin' directories to /usr)
 
 ### 3\. GNU binutils
 
@@ -41,6 +47,8 @@ It's very much worth your time to watch some videos introducing GDB, and learn h
 
 We need to patch binutils to support the STM8, and build it ourself, though.
 
+https://sourceforge.net/projects/stm8-binutils-gdb/files/
+
 ### 4\. OpenOCD
 
 openocd - the 'On Chip Debugger' is the bridge between GDB and the STM8 board. It's the glue that allows the two to talk together. Unfortunately, I think we'll have to build this one ourselves too, I don't _think_ there's pre-made package out there of openocd with STM8 support.
@@ -49,7 +57,9 @@ https://sourceforge.net/p/openocd/code/ci/master/tree/
 
 ### 5\. STM8Flash
 
- - a handy tool for getting our STM8 programs transferred from our computer to our STM8 board. Although you CAN also use openocd (above) to do the same
+A handy tool for getting our STM8 programs transferred from our computer to our STM8 board. Although you CAN also use openocd (above) to do the same
+
+https://github.com/vdudouyt/stm8flash
 
 ### 6\. An Editor
 
