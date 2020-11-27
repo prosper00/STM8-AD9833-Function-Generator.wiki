@@ -103,3 +103,7 @@ static void ADC_Config(void)
   ADC1_StartConversion();
 }
 ```
+
+We will be using a modified version of the SPL, cloned from [here](https://github.com/MightyPork/stm8s_inline_spl). This SPL has been modified for compatibility with SDCC, and has been 'inlined,' so that only functions that we actually use will be included in our firmware (it helps work around SDCC's deficiency at pruning out unused code). It directs the compiler to essentially copy/paste the function directly into your code where it's called, rather than compiling both files separately and then linking them together
+
+> NOTE: In the future, I'll be moving from the 'inlined spl' to [this](https://github.com/bschwand/STM8-SPL-SDCC) modified version. Rather than 'inlining' it, it's been split into a series of files each containing a single function. In some circumstances (e.g. when you're using a particular function many times), it probably makes more sense not to inline it. Plus, it seems to support more boards and peripherals than the inlined version.
