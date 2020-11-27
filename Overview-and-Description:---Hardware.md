@@ -6,10 +6,10 @@ Although this board has a USB connector on it, it's for power only. We can't pro
 
 ![](https://user-images.githubusercontent.com/57373245/100475647-df0cf100-30a0-11eb-8e7d-02ddf08561f5.jpg)
 
-Warnings!
-
-1.  There are a few STLink programmers out there which don't seem to work with STM8's (although they work fine with STM32's). I bought a few different stlink clones. Most work, but one consistently times out when trying to program the STM8 board.
-2.  See the Crap Alert here: https://tenbaht.github.io/sduino/hardware/stm8blue/ - some STM8 blue boards have issues with the pins on the end of the board. My boards did not have the ground pin on the end connected. I scraped a bit of mask off of the ground plane near the pin, and soldered in a fine wire to a good ground point to fix it:
+> **Warnings:**
+> 
+> 1.  There are a few STLink programmers out there which don't seem to work with STM8's (although they work fine with STM32's). I bought a few different stlink clones. Most work, but one consistently times out when trying to program the STM8 board.
+> 2.  See the Crap Alert here: https://tenbaht.github.io/sduino/hardware/stm8blue/ - some STM8 blue boards have issues with the pins on the end of the board. My boards did not have the ground pin on the end connected. I scraped a bit of mask off of the ground plane near the pin, and soldered in a fine wire to a good ground point to fix it:
 
 ![](https://user-images.githubusercontent.com/57373245/100476656-62c7dd00-30a3-11eb-9ff4-db81159113fd.jpg)
 
