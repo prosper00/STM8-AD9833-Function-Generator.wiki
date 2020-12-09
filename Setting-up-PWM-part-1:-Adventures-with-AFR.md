@@ -26,7 +26,7 @@ These bits are part of the memory region known as 'opt.' It's a non-volatile are
 
 1.  stm8flash - this tool can read and write to 'opt', but it really doesn't hold our hands at all while we do it. The best way to accomplish this would be to read the existing OPT bytes, hexedit the bin file, and then flash it back
 2.  openocd/gdb - this is the method I used to directly edit the bits
-3.  Within our application code. We can write a routine that reads this memory address, and modifies the bits that we need to modify. I decided against this approach for a couple reasons: 
+3.  Within our application code. We can write a routine that reads this memory address, and modifies the bits that we need to modify. I decided against this approach for a couple reasons:
     1.  We only need to set the bits once, and they'll stay set. No sense in using up code space in flash for a routine that will never actually be used.
     2.  Seems a bit dangerous - a bug in this routine (that's caused each reset) seems like it has potential to cause problems that I don't want to deal with. I don't think we could do any irreparable damage, but I really don't see a compelling reason to do this configuration in-app.
 4.  proprietary tools - ST Micro has (free) tools available to help setting these bits. I didn't look into this much as I'm focussed on using FOSS tools on linux.
