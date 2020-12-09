@@ -23,7 +23,7 @@ The way the SPL 'wants' you to define interrupts is within a couple of really ug
 
 Declaring the ISR was actually really easy:
 
-```
+```c
 INTERRUPT_HANDLER(TIM4_UPD_OVF_IRQHandler, 23)
 {
   time_ms++;
@@ -66,7 +66,7 @@ void TIM4_Config(void)
   TIM4_TimeBaseInit(TIM4_PRESCALER_128, 125); //TimerClock = 16000000 / 128 / 125 = 1000Hz
   TIM4_ClearFlag(TIM4_FLAG_UPDATE);           //Reset the update flag
   TIM4_ITConfig(TIM4_IT_UPDATE, ENABLE);      //enable the timer4 interrupt ISR
-  
+
   enableInterrupts(); // make sure global interrupts are enabled
   TIM4_Cmd(ENABLE);  //Start the Timer 4
 }
@@ -79,12 +79,12 @@ By this point, we now have a variable, time\_ms, that increments once every mill
 ```c
 /** Delay ms */
 void delay_ms(uint16_t ms)
-{ 	
-  uint16_t start = time_ms; 	
-  uint16_t t2; 	
-	do
-	  t2 = time_ms;
-	while((t2 - start) < ms);
+{     
+  uint16_t start = time_ms;     
+  uint16_t t2;     
+    do
+      t2 = time_ms;
+    while((t2 - start) < ms);
 }
 ```
 
