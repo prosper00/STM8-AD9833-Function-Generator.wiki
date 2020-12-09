@@ -14,7 +14,7 @@ void GPIO_Config(void)
 
   //enabling interrupts on the falling edge (ie. the button 'down' event)
   EXTI_SetExtIntSensitivity(EXTI_PORT_GPIOD, EXTI_SENSITIVITY_FALL_ONLY);
- 
+
   EXTI_SetTLISensitivity(EXTI_TLISENSITIVITY_FALL_ONLY);
 }
 ```
@@ -25,7 +25,9 @@ Defining our ISR looks like this: (see Interrupts 1 page for comments on the def
 
 ```c
 INTERRUPT_HANDLER(EXTI_PORTD_IRQHandler, 6) 
-{
+{  // need to look at each pin to see which one generated an event.
+   // We could simplify this a bit by examining the whole portd byte 
+   // (i.e. look at the whole byte for bit 4 and/or bit 6)
   if (!GPIO_ReadInputPin(MODE_BTN))
     mode_btn_event=1;
   if (!GPIO_ReadInputPin(RANGE_BTN))
