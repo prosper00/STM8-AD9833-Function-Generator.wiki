@@ -28,6 +28,8 @@ apt install build-essential
 
 The compiler (and its included tools and libraries) are what take our C code and convert it into a binary machine language firmware file that will run on our STM8. There are lots of different compilers out there (such as the famous gcc CNU C Compiler), however, most don't support the STM8. SDCC does, in versions >= 3.7.0. Ubuntu has a package available which can be installed via 'apt install sdcc'. However, this version is several revisions out of date, and later versions of SDCC offer reduced output file sizes and better optimization. We'll install version 4.0.4.
 
+> Note: SDCC includes a debugger, sdcdb. I haven't used it though, but it looks like it does debugging on an emulator on your pc. We'll set up gdb and openocd so that we can do actual on-chip debugging.
+
 SDCC has some quirks and limitations, though:
 
 1.  It supports only plain C, and not C++. If you're familiar with Arduino, then you might find a lot of the object-oriented conventions used there are not available in SDCC. Frankly, I don't particularly care for C++ in a microcontroller anyway - it offers a lot of heavy duty features that are just unnecessary overkill and overly complex for a small microcontroller. C++ is a superset of C, which means there is a lot of common ground, and many of the basic features are shared.
