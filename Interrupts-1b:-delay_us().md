@@ -23,7 +23,7 @@ We find that, in order to get a non-fractional period within the 0-255 range, we
 
 ### Configuring the ISR
 
-Rather than incrementing time\_ms EVERY time, we need to do it every 4 times. Our ISR now looks like this:
+Not much change here, really:
 
 ```c
 INTERRUPT_HANDLER(TIM4_UPD_OVF_IRQHandler, 23)
@@ -33,23 +33,17 @@ INTERRUPT_HANDLER(TIM4_UPD_OVF_IRQHandler, 23)
 }
 ```
 
-And i created a macro so that functions depending on time\_ms will still work, and a millis() macro as well, while I'm at it:
-
-```c
-#define time_ms (uint16_t)(tick >> 2)
-```
-
 ### Creating delay\_x() functions
 
-Straightforward; first divide our requested delay into 250us chunks and wait them out, then wait out the remaining microseconds:
+Straightforward; first we divide our requested delay into 250us chunks and wait them out, then wait out the remaining microseconds:
 
 ```c
 void delay_us(uint16_t us)
 {
     uint8_t start_us = TIM4_GetCounter();  //tim4 increments every us
     uint16_t start_tick = (uint16_t)tick;  //the tick increments every 250us
-    uint16_t delay_ticks = us/250;
-    
+    uint16_t delay_ticks = us/250;         //do division here, once, instead of each time in the loop
+
     while(((uint16_t)tick - start_tick) < delay_ticks); // delay in multiples of 250us
     while(TIM4_GetCounter() < start_us); //now wait until our 1us counter matches our start us
 }
@@ -68,3 +62,13 @@ void delay_ms(uint16_t ms)
 ### millis() and micros()
 
 Implementing my own version of these handy arduino functions:
+
+```
+uint16_t millis(void){
+	return((uint16_t)(tick >> 2));
+}
+
+uint32_t micros(void){
+	return(tick + TIM4_GetCounter());
+}
+```
