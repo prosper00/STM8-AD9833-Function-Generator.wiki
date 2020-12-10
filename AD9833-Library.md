@@ -1,14 +1,30 @@
+### Overview
+
+This is really the meat of the project. There was no existing library for the AD9833 module on the STM8 platform, and I wanted to try my hand out at writing a driver from scratch using datasheets only, and using it as an opportunity to learn the STM8 development process. This is the result. 
+
+### Porting
+
+This driver library is written in plain C, and only uses three STM8 proprietary function calls (all found int the AD9833\_WriteReg function). This means that it should be portable to other platforms, if you edit these functions to use whatever their equivalents are on your platform.
+
+Specifically:
+
+GPIO\_WriteHigh/Low - function to set a GPIO pin high (or low). Could use digitalWrite() on Arduino
+
+SPI\_SendData() - a function to send 8-bit character to SPI. Arduino's SPI.transfer() function should work.
+
+SPI\_GetFlagStatus() - Check to see if the SPI is ready to transmit. May not be needed, depending on how your target platform's SPI function works, and whether it handles this for you.
+
 ### Library Usage
 
-#include AD9833.h in your project. It's up to you to setup hardware SPI before using this library (see the SPI\_Config() in 'main.c'). 
+#include AD9833.h in your project. It's up to you to setup hardware (or software) SPI before using this library (see the SPI\_Config() in 'main.c'). 
 
 **Functions provided:**
 
 *   AD9833\_Init(void);
     *   Initializes the AD9833 module to default values. Should be done on powerup.
 *   AD9833\_SetFreq(float frequency);
-    *   Programs the desired output frequency. 
-*    AD9833\_SetPhase(float phase);
+    *   Programs the desired output frequency.
+*   AD9833\_SetPhase(float phase);
     *   Programs the desired phase (to 0.1 degrees)
 *   AD9833\_SetMode(mode);
     *   Programs the waveshape. Can choose from SINE, TRIANGLE, or SQUARE
