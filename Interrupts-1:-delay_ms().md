@@ -35,25 +35,25 @@ Note that variables (such as time\_ms used here) need to be defined globally as 
 
 ### configuring the TIM4 timer
 
-The way that timer4 works is very simple: it counts up to (a maximum of) 255 over and over and over again, forever.
+The way that timer4 works is very simple: it counts up from a value we specify to 255 over and over and over again, forever.
 
 All we need to do is to is tell it:
 
-1.  how high to count to (up to a maximum of 255
-2.  how fast to count
-3.  what to do when we get to the value we defined in 1. (we want it to generate an interrupt, and increment our time\_ms counter.)
+1.  the period: how many counts to do
+2.  how fast to perform the counts
+3.  what to do when we overflow (count beyond 255)
 
-To get to #3 every ms, we need to know our CPU clock rate (which we've previously set to 16MHz) select appropriate values for 1. and 2.
+We need to figure out # 1 and 2 above. For #3, we know we want to ensure that we select vales appropriate for a one millisecond interval, and then increment a millisecond counter. To do this we need to know our CPU clock rate (which we've previously set to 16MHz), and them select appropriate values for 1. and 2.
 
-mathematically, this looks like this:
+mathematically, if we want 1ms, this looks like this:
 
-> 1000Hz = F\_CPU / prescaler / n
+> 1 / .001s = F\_CPU / prescaler / period
 
-we can only choose from a limited list of values for prescaler (found in the datasheet), but we can choose anything from 0 to 255 for n. So, let's pick 128 for prescaler, and solve for n:
+we can only choose from a limited list of values for prescaler (1, 2, 4, 8, 16, 32, 64 or 128, as documented in the datasheet), but we can choose anything from 0 to 255 for n. So, let's pick 64 for prescaler, and solve for the period, p:
 
-> n = 16000000Hz / 128 / 1000
+> p = 16000000Hz / 64 \* .001s
 
-> n = 125
+> p = 250
 
 > NOTE: I should probably implement a function that looks at F\_CPU and figures out an appropriate prescaler and 'n,' (especially if I ever do anything with power saving or on-the-fly clock changes that still needs an accurate ms counter). But, for the moment, I've hardcoded an assumption of a 16MHz clock.
 
@@ -63,7 +63,7 @@ void TIM4_Config(void)
   CLK_PeripheralClockConfig (CLK_PERIPHERAL_TIMER4 , ENABLE); //this is enabled by default, but, let's just make sure it's on
   TIM4_DeInit(); // load the default configurations for tim4
 
-  TIM4_TimeBaseInit(TIM4_PRESCALER_128, 125); //TimerClock = 16000000 / 128 / 125 = 1000Hz
+  TIM4_TimeBaseInit(TIM4_PRESCALER_64, 250); //TimerClock = 16000000 / 64 / 250 = 1000Hz
   TIM4_ClearFlag(TIM4_FLAG_UPDATE);           //Reset the update flag
   TIM4_ITConfig(TIM4_IT_UPDATE, ENABLE);      //enable the timer4 interrupt ISR
 
@@ -79,13 +79,24 @@ By this point, we now have a variable, time\_ms, that increments once every mill
 ```c
 void delay_ms(uint16_t ms)
 {
-	uint16_t start = time_ms;
-	while((time_ms - start) < ms);
+    uint16_t start = time_ms;
+    while((time_ms - start) < ms);
 }
 ```
 
-> NOTE: this function will delay until the _start of the next millisecond._ delay\_ms(1) will NOT give you a full 1 ms of delay, but an unpredictable delay between 0 and 1 depending on whether we start the delay at (say) t=999us or t=1us.
-> 
-> If a precision delay is needed, we could start TIM4 within this function, and stop it before returning. But, that would break our 1ms 'tick' counter.
-> 
-> I wonder if there's a way to read the current TIM4 counter value, which should be 1/125th of 1 ms...? Need to consult the datasheet
+### Improving our delay function
+
+The function we created previously works, however, there are still some improvements to be made. As it's written now, it will delay until the ms counter increases. Which means that if we request a 1ms delay, we will really only get a delay between 'now' and the time the counter rolls over. If 'now' is already halfway to the next millisecond, we'll only get a half a millisecond delay.
+
+What we need to do is look at the TIM4 counter to see how close we are to the nearest millisecond. Then we delay to that nearest millisecond, and add back in the time it takes the TIM4 counter  to get back up to the value it was at before:
+
+```c
+void delay_ms(uint16_t ms) 
+{
+  uint8_t start_tick = TIM4_GetCounter();  //tim4 ticks every 4us     
+  uint16_t start_ms = time_ms;          
+  
+  while((time_ms - start_ms) < ms);   //wait until the start of our desired ms delay     
+  while((TIM4_GetCounter() < start_tick)); //now wait until our 4us tick matches our start tick 
+}
+```
