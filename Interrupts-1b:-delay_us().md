@@ -4,10 +4,9 @@ I don't want to generate an interrupt every microsecond, and increment a counter
 
 *   Setup TIM4 such that it's counter increments every microsecond
 *   Call our ISR every time TIM4 overflows (so, every 250us)
-    *   Increment our time\_ms variable every 4 interrupts
 *   Create a delay\_us function
 *   Re-write delay\_ms (again) to simply call delay\_us(ms \* 1000)
-*   Create a micros() function that returns time\_ms\*1000 + the number of microseconds that have passed since the last ms increment
+*   Create a micros() and millis() function similar to those in Arduino, that return the current number of milliseconds/microseconds that have passed since startup
 
 ### Configuring TIM4
 
@@ -65,10 +64,10 @@ Implementing my own version of these handy arduino functions:
 
 ```
 uint16_t millis(void){
-	return((uint16_t)(tick >> 2));
+    return((uint16_t)(tick >> 2));
 }
 
 uint32_t micros(void){
-	return(tick + TIM4_GetCounter());
+    return(tick + TIM4_GetCounter());
 }
 ```
