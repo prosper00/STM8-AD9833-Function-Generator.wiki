@@ -56,7 +56,7 @@ I'm using a cheap POT, and a relatively noisy power supply, so I find my ADC rea
 
 But, we can do even better than that. Rather than adding up (say) 32 samples, and then dividing by 32 to get an average, we can take a LOT of readings and divide them by a smaller amount to get an oversampled value with effectively more bits worth of resolution than the 10-bits our ADC is capable of. I found a cool appnote that describes this in greater detail, here: http://ww1.microchip.com/downloads/en/appnotes/doc8003.pdf
 
-In the end, I decided to take 1024 readings, and divide them by 256. This provides a 12-bit reading, and there are plenty of extra samples to filter out the noise on my board. I mostly arrived at these numbers by trial and error. Even at 1024 reads, this takes less than 1ms, so, plenty fast enough.
+In the end, I decided to take 1024 readings, and divide them by 256. This provides a 12-bit reading, and there are plenty of extra samples to filter out the noise on my board. I mostly arrived at these numbers by trial and error. At 1024 reads, this takes about 5ms, so, sufficiently fast enough for this application. (2,666,666Hz clock / 1024 scans / 14 clocks per scan = 186 scans/second, or 5.4ms)
 
 In the end, I square the results which returns a final range of 0-16.7M, but, more importantly, changes the response to the dial to an exponential curve.
 
