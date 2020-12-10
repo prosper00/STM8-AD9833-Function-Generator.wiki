@@ -1,4 +1,4 @@
-In order for the LCD library to work, I need to provide it with a delay\_ms() function for timing. Fortunately, the LCD isn't picky about exact timings, so 1 ms is fine enough. And initially, I just did a big for() loop to burn up approximately 1ms - and this did work fine:
+In order for the LCD library to work, I need to provide it with a delay\_ms() function for timing. Fortunately, the LCD isn't picky about exact timings, so 1 ms is fine enough. Initially, I just did a big for() loop to burn up approximately 1ms - and this did work fine:
 
 ```c
 void delay_ms(u32 ms)  //hack. Kinda-sorta approximates 1ms. Kinda.
@@ -11,7 +11,7 @@ void delay_ms(u32 ms)  //hack. Kinda-sorta approximates 1ms. Kinda.
 
 However - a delay function is a really useful thing to have, so I decided to do a better job of it, and implement it as an #include-able library for future use. Delays are such a fundamental function that there are plenty of examples available, even for this specific platform. However, I didn't find one that I really liked, so I more-or-less rolled my own.
 
-I wanted to use an interrupt-driven timer that increments a global variable each millisecond. I can use this variable directly in the same way that you'd use the arduino millis() function (heck I could even implement a millis() function of my own). To do this requires the use of a timer peripheral though, which does raise the possibilities of conflicts with other programs that may want (or need) to use the same timer. I decided to use timer4, because it's a fairly simple timer, and doesn't tie up the more advanced functions that I might want (for things like PWM, for example). 
+I want to use an interrupt-driven timer that increments a global variable each millisecond. I can use this variable directly in the same way that you'd use the arduino millis() function (heck I could even implement a millis() function of my own). To do this requires the use of a timer peripheral though, which does raise the possibilities of conflicts with other programs that may want (or need) to use the same timer. I decided to use timer4, because it's a fairly simple timer, and doesn't tie up the more advanced functions that I might want (for things like PWM, for example). 
 
 ### creating the interrupt service routine (ISR)
 
@@ -95,7 +95,7 @@ void delay_ms(uint16_t ms)
 {
   uint8_t start_tick = TIM4_GetCounter();  //tim4 ticks every 4us     
   uint16_t start_ms = time_ms;          
-  
+
   while((time_ms - start_ms) < ms);   //wait until the start of our desired ms delay     
   while((TIM4_GetCounter() < start_tick)); //now wait until our 4us tick matches our start tick 
 }
