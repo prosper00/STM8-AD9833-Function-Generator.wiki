@@ -54,7 +54,7 @@ And a delay\_ms() function is even more straightforward:
 void delay_ms(uint16_t ms)
 {
     for(int i=0; i<ms; i++)
-    delay_us(1000);
+      delay_us(1000);
 }
 ```
 
@@ -62,7 +62,7 @@ void delay_ms(uint16_t ms)
 
 Implementing my own version of these handy arduino functions:
 
-```
+```c
 uint16_t millis(void){
     return((uint16_t)(tick >> 2));
 }
