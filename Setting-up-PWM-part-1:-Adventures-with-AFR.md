@@ -22,19 +22,20 @@ These bits are part of the memory region known as 'opt.' It's a non-volatile are
 
 ### Setting AFR bits
 
- What are our options for setting these bits? 
+Before we start mucking around in opt, it's probably a good idea to make a backup: 'stm8flash -cstlinkv2 -pstm8s103f3 -sopt -ropt-bak.bin"
 
-1.  stm8flash - this tool can read and write to 'opt', in an 'offline' mode. It really doesn't hold our hands at all while we do it, though, we'd need to construct a binary image of the entire memory range, and flash the whole thing. The best way to accomplish this would be to read the existing OPT bytes, hexedit the bits we're interested in the bin file, and then flash it back. 
-    1.  It's probably a good idea to make a backup of this before we start mucking around: 'stm8flash -cstlinkv2 -pstm8s103f3 -sopt -ropt-bak.bin"
+Nowm what are our options for setting these bits? A few things come to mind as possiblities:
+
+1.  stm8flash - this tool can read and write to 'opt', in an 'offline' mode. It really doesn't hold our hand at all while we do it, though. We'd need to manually construct a binary image of the entire memory range, and flash the whole thing. The best way to accomplish this would be to read the existing OPT bytes, hexedit the bits we're interested in the bin file, and then flash it back. 
 2.  openocd/gdb - directly change the bits on a running board in ICP mode, as described in the datasheet by accessing the EEPROM addresses through SWIM
 3.  Within our application code. (so called 'IAP mode'. ) We can write a routine that reads this memory address, and modifies the bits that we need to modify. I decided against this approach for a couple reasons:
-    1.  We only need to set the bits once, and they'll stay set. No sense in using up code space in flash for a routine that will never actually be used.
-    2.  Seems a bit dangerous - a bug in this routine (that's caused each reset) seems like it has potential to cause problems that I don't want to deal with. I don't think we could do any irreparable damage, but I really don't see a compelling reason to do this configuration in-app.
-4.  proprietary tools - ST Micro has (free) tools available to help setting these bits. I didn't look into this much as I'm focused on using FOSS tools on linux.
+    1.  We only need to set the bits once, and they'll stay set. No sense in using up code space in flash for a routine that will never actually be used. Though I suppose we could compile, flash, and run it once, then remove it. Seems clumsy though.
+    2.  Also seems a bit dangerous - a bug in this routine (that's called each reset) seems like it has potential to cause problems that I don't want to deal with. I don't think we could do any irreparable damage, but I really don't see a compelling reason to do this configuration in-app.
+4.  proprietary (windows) tools - ST Micro has (no cost) tools available to help setting these bits. But I didn't look into this much as I'm focused on using FOSS tools on linux.
 
-### Setting AFR with gbd and openocd
+### Setting AFR with gdb and openocd
 
-To me, option 2 seemed to be the easiest and safest way to write these bits, assuming gdb is actually capable of writing to this memory region. Let's find out. In my project directory, I wrote a quick and dirty 'debug.sh' script to start up openOCD and gdb, and connect to the stm8. (eventually, I should incorporate this into the Makefile, so I can 'make debug'). Googling gdb shows that examining memory bytes is easy:
+To me, option 2 seemed to be the easiest and safest way to write these bits, assuming gdb is actually capable of writing to this memory region. Let's find out. In my project directory, I wrote a quick and dirty 'debug.sh' script to start up openOCD and gdb, and connect to the stm8. (eventually, I should incorporate this into the Makefile, so I can 'make debug'). Googling some gdb commands shows that examining memory bytes is easy:
 
 ```
 (gdb) x/ub 0x4803
@@ -46,7 +47,7 @@ To me, option 2 seemed to be the easiest and safest way to write these bits, ass
 
 cool, cool, so - gdb can access OPT, and seems to be returning the data that we'd expect to see there (from the default settings in the datasheet). 
 
-Writing data with gdb isn't quite as easy. There doesn't seem to be a function that corresponds 1:1 to the 'x' command above. However, a quick google later give us the answer:
+We want to set bit 0 of these, to 00000001 and 11111110 (1 and 254 in decimal or 0x1 and 0xfe in hex) But writing data with gdb isn't quite as easy. There doesn't seem to be a function that corresponds 1:1 to the 'x' command above. However, a quick google later give us the answer:
 
 ```
 (gdb) set *((unsigned char *) 0x4803) = 0x01
@@ -54,7 +55,7 @@ Writing data with gdb isn't quite as easy. There doesn't seem to be a function t
 (gdb)
 ```
 
-Seems to work. Let's examine those memory locations again to see if we actually wrote the data
+This is the same way we would write a byte to an arbitary memory address in C, and it seems to work here. Let's examine those memory locations again to see if we actually wrote the data, though:
 
 ```
 (gdb) x/ub 0x4803
@@ -64,7 +65,7 @@ Seems to work. Let's examine those memory locations again to see if we actually 
 (gdb) 
 ```
 
-Cool. I powered down the device, and booted it back up, and got the same results. Our AFR setting appear to have taken. Nice.
+Cool. I powered down the device, booted it back up, and got the same results. Our AFR setting appear to have taken. Nice.
 
 ### Using stm8flash
 
