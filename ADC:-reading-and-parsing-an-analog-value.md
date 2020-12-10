@@ -58,9 +58,9 @@ But, we can do even better than that. Rather than adding up (say) 32 samples, an
 
 In the end, I decided to take 1024 readings, and divide them by 256. This provides a 12-bit reading, and there are plenty of extra samples to filter out the noise on my board. I mostly arrived at these numbers by trial and error. At 1024 reads, this takes about 5ms, so, sufficiently fast enough for this application. (2,666,666Hz clock / 1024 scans / 14 clocks per scan = 186 scans/second, or 5.4ms)
 
-In the end, I square the results which returns a final range of 0-16.7M, but, more importantly, changes the response to the dial to an exponential curve.
+In the end, I square the results which returns a final range of 0-16.7M, but, more importantly, it changes the response to the dial to an exponential curve.
 
-> Also, I did implement a hardware filter on my potentiometer. It'll be in the schematics - a 100nF cap connected between the middle pin of my pot and ground. This does mean that the pot 'drifts' for some milliseconds after a change, before it settles. But it also helps to filter out rapid small changes (like noise). By itself, it's insufficient, but combined with the oversampling and averaging I've implemented in software, I'm getting satisfactory results.
+> NOTE: I also implemented a hardware filter on my potentiometer. It'll be in the schematics - a 100nF cap connected between the middle pin of my pot and ground. This does mean that the pot 'drifts' for some microseconds after a change, before it settles. But it also helps to filter out rapid small changes (like noise). By itself, it's insufficient, but combined with the oversampling and averaging I've implemented in software, I'm getting satisfactory results.
 
 ```c
 uint32_t ReadPot(void)
