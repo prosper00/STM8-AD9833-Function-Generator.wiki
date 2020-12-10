@@ -77,14 +77,10 @@ void TIM4_Config(void)
 By this point, we now have a variable, time\_ms, that increments once every millisecond. It should be relatively accurate as it's tied to the main CPU clock, and is low overhead. Let's construct a simple function that waits for the next millisecond increment
 
 ```c
-/** Delay ms */
 void delay_ms(uint16_t ms)
-{     
-  uint16_t start = time_ms;     
-  uint16_t t2;     
-    do
-      t2 = time_ms;
-    while((t2 - start) < ms);
+{
+	uint16_t start = time_ms;
+	while((time_ms - start) < ms);
 }
 ```
 
