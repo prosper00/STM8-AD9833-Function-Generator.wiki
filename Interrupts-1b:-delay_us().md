@@ -3,6 +3,7 @@ Now that we've completed our delay\_ms to our satisfaction, let's throw it all a
 I don't want to generate an interrupt every microsecond, and increment a counter like we do for our time\_ms tick. That would drive a lot of interrupt overhead, and isn't necessary to do what I want. What I'll do instead is this:
 
 *   Setup TIM4 such that it's counter increments every microsecond
+*   Set TIM4 to overflow every 250 counts
 *   Call our ISR every time TIM4 overflows (so, every 250us)
 *   Create a delay\_us function
 *   Re-write delay\_ms (again) to simply call delay\_us(ms \* 1000)
