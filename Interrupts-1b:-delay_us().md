@@ -83,7 +83,7 @@ This particular project doesn't depend on microsecond accuracy, but, let's check
 
 But first, let's measure the thing, and see just how close it is to our expected 250us 'tick' speed. First, we need a free GPIO pin. I'm going to use pin D5 for now. Setting it up as a GPIO is easy:
 
-> NOTE: This is the UART Tx pin, so, this will preclude the use of the UART and serial printf() debugging
+> NOTE: This is the UART Tx pin, so, this will preclude the use of the UART and serial printf() debugging. As of this writing, my code is already about 6.4kB, so, I'm not even sure UART functions are an option for me. Including UART routines may well put me over 8kB
 
 ```c
 #define TICK_PIN GPIOD,GPIO_PIN_5
