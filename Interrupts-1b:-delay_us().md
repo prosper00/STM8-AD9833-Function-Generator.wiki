@@ -63,15 +63,15 @@ void delay_ms(uint16_t ms)
 
 ### millis() and micros()
 
-Implementing my own version of these handy arduino functions:
+Implementing my own version of these handy arduino functions is easy - our 'tick' variable is incremented every 1/4 ms. So, if we divide it by 4, we'll get a value in microseconds. Division is usually slow, but fortunately, diving by 4 is the same as right-shifting 2 bits. I would hope that our compiler would recognize and optimize a ' /4' statement into a '>>4' one, but, why _hope_ for optimization when we can just use a shift directly. This is a common practice on microcontrollers, and although this isn't a particularly performance-sensitive function, we may as well develop good habits:
 
 ```c
 uint16_t millis(void){
-    return((uint16_t)(tick >> 2));
+    return((uint16_t)(tick >> 2));  // divide tick by 4 to get milliseconds.
 }
 
 uint32_t micros(void){
-    return(tick + TIM4_GetCounter());
+    return(tick*250 + TIM4_GetCounter()); // a tick = 250us, plus whatever the current counter value is
 }
 ```
 
