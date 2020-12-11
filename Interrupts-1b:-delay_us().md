@@ -11,14 +11,14 @@ I don't want to generate an interrupt every microsecond, and increment a counter
 
 ### Configuring TIM4
 
-Re-run our equation to solve for an increment of 250us instead of 1ms:
+We know that we want each count to equal 1 microsecond, and that we want to overflow every 250 microseconds. This means we need 'p' to equal 250. Let's re-run our equation from the previous page to figure out our prescaler value at F\_CPU of 16MHz:
 
-> p = 16000000Hz / 32 \* .00025s      p = 125 
+> 250 = 16000000Hz / pre \* .00025s      pre = 16
 
-We find that, in order to get a non-fractional period within the 0-255 range, we need a prescaler of 32, and a period of 125. This will give us a configuration that increments the TIM4 counter every microsecond, and overflows/interrupts every 250us. 
+We find that, in order to get a non-fractional period within the 0-255 range, we need a prescaler of 16, and our period of 250. This will give us a configuration that increments the TIM4 counter every microsecond, and overflows/interrupts every 250us. 
 
 ```c
-  TIM4_TimeBaseInit(TIM4_PRESCALER_32, 125); //TimerClock = 16000000 / 32 / 125 = 4000Hz
+  TIM4_TimeBaseInit(TIM4_PRESCALER_16, 250); //TimerClock = 16000000 / 16 / 250 = 4000Hz
 ```
 
 ### Configuring the ISR
