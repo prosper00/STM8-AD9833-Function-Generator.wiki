@@ -37,6 +37,14 @@ SDCC has some quirks and limitations, though:
 1.  It supports only plain C, and not C++. If you're familiar with Arduino, then you might find a lot of the object-oriented conventions used there are not available in SDCC. Frankly, I don't particularly care for C++ in a microcontroller anyway - it offers a lot of heavy duty features that are just unnecessary overkill and overly complex for a small microcontroller. C++ is a superset of C, which means there is a lot of common ground, and many of the basic features are shared.
 2.  Limited code optimization. SDCC (currently) doesn't do a great job of trimming out unused functions. This is a big deal on a small device with limited flash, like our STM8 target, ESPECIALLY when we use an abstraction library like the SPL (discussed below). When you use a library function in your project, SDCC will compile and include _everything_ else that's in the library file containing your function. Other compilers, like GCC, are intelligent enough to trim out all of the unused functions to keep your final output small. There are some workarounds available, which we'll have to adopt in our project, otherwise it won't end up fitting into our 8k of flash.
 
+The easiest way to get SDCC 4.0 (if you're on Ubuntu 20.10) is to just
+
+```shell
+apt install sdcc
+```
+
+Otherwise, you can get the latest version from:
+
 http://sdcc.sourceforge.net/
 
 Binary 4.0 build:
