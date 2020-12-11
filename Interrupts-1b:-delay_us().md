@@ -71,3 +71,38 @@ uint32_t micros(void){
     return(tick + TIM4_GetCounter());
 }
 ```
+
+### Checking for accuracy
+
+One of the most useful techniques I've found is simple GPIO pin toggling. Set an output high, do a procedure or function, then set it low. You can then measure the time between edges on a scope, and get real measurements of how fast your code is performing a task.
+
+This particular project doesn't depend on microsecond accuracy, but, let's check to see just how accurate our timer _really_ is. We are using the internal high speed RC oscillator on the STM8, and oscillators of this type aren't known for precision (although this particular implementation is supposedly pretty good.). If we really cared to, we could 'trim' the clock a bit, using the 'option' byte (see the page on setting the AFR).
+
+But first, let's measure the thing, and see just how close it is to our expected 250us 'tick' speed. First, we need a free GPIO pin. I'm going to use pin D5 for now. Setting it up as a GPIO is easy:
+
+> NOTE: This is the UART Tx pin, so, this will preclude the use of the UART and serial printf() debugging
+
+```
+#define TICK_PIN GPIOD,GPIO_PIN_5
+
+GPIO_Init(TICK_PIN,GPIO_MODE_OUT_PP_LOW_FAST); //initialize a pin to output a 2kHz systick 
+```
+
+The 'GPIO\_MODE\_OUT\_PP\_LOW\_FAST' part here means that we're setting up the pin as:
+
+*   'OUT' - an output
+*   'PP' - push-pull mode (so it can sink and source current.) (other options include 'OD' - open drain, which can only sink current, but not source positive voltages)
+*   'LOW' - initialize the output of the GPIO to be 'LOW'
+*   'FAST' - do not limit the slew rate (means we will generate sharper edges on our square wave, but potentially more RFI and power consumption)
+
+And then add this line to our Timer4 ISR interrupt routine:
+
+```
+GPIO_WriteReverse(TICK_PIN);            //toggle our systick pin (should be about 2kHz)
+```
+
+This will change the state (low or high) of the pin each time we enter the ISR. With the TIM4 configuration that we're using, we'd expect this to mean a full cycle - two state changes - in 2x250us, or, 1/2\*250us = 2000Hz.
+
+Putting a scope on this pin shows that we're getting 1988Hz, for an error of (2000-1988)/2000=0.6%. We could now 'trim' the HSI clock using the option bits... but I think 99.4% accurate timing is sufficient for this project.
+
+![](https://user-images.githubusercontent.com/57373245/101931698-0383c580-3b97-11eb-9953-fb5fe3dc81e5.png)
