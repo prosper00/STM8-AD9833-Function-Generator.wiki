@@ -85,7 +85,7 @@ But first, let's measure the thing, and see just how close it is to our expected
 
 > NOTE: This is the UART Tx pin, so, this will preclude the use of the UART and serial printf() debugging
 
-```
+```c
 #define TICK_PIN GPIOD,GPIO_PIN_5
 
 GPIO_Init(TICK_PIN,GPIO_MODE_OUT_PP_LOW_FAST); //initialize a pin to output a 2kHz systick 
@@ -100,7 +100,7 @@ The 'GPIO\_MODE\_OUT\_PP\_LOW\_FAST' part here means that we're setting up the p
 
 And then add this line to our Timer4 ISR interrupt routine:
 
-```
+```c
 GPIO_WriteReverse(TICK_PIN);            //toggle our systick pin (should be about 2kHz)
 ```
 
