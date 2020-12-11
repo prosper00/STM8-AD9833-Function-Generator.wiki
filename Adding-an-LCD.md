@@ -14,7 +14,7 @@ This library provide two functions to get data to the LCD: LCD\_Print\_Char() an
 
 1.  I could 'roll my own' function to convert an int to a character array, and even incorporate field length settings into the conversion. This would probably have the smallest flash requirement, and if I need to save some space, this is the first thing I'll look at doing. But I'm lazy, so I decided not to go this way for now.
 2.  I could use sprintf() to construct a formatted string for me, and then fire that string off to the library to display. All I'd need is to "#include \<stdio.h>" to use this function.
-3.  But, if I'm using stdio already, I may as well just use printf() to handle formatting and talking to the LCD library. This would be the 'cleanest' option in my opinion, so that's what I decided to set up. 
+3.  But, if I'm using stdio already, I may as well just use printf() to handle formatting and talking to the LCD library. This would be the 'cleanest' option in my opinion, so that's what I decided to set up.
 
 ## Setting up printf();
 
@@ -24,12 +24,33 @@ We also need to tell printf where to send its output. We do this by defining the
 
 ```c
 int putchar(int c)
-{	
-	LCD_Print_Char(c);
-  	return (c);
+{    
+    LCD_Print_Char(c);
+      return (c);
 }
 ```
 
 Easy peasy. Now we can use printf(), and it will send its output to the LCD. 
 
 > NOTE: I'm not sure how printf would handle '\\n' newlines. I suspect we'd need to implement some more logic in putchar or LCD\_Print\_Char to detect them, and make them work correctly. Should be doable if we call LCD\_Set\_Cursor appropriately, but I haven't bothered.
+
+### Pin assignments, GPIO's, and Open-Drains
+
+The STM8s103f3 has a limited number of pins, and this project is using most of them. The pin assignment I settled on looks like this:       
+
+*   LCD D7: C4        
+*   LCD D6: C3        
+*   LCD D5: B4 (10k pullup to Vcc)        
+*   LCD D4: B5 (10k pullup to Vcc)  (also connects to the on-board LED)
+*   LCD EN: A2         
+*   LCD RS: A1
+
+Pins B4 and B5 on the STM8S103F3 present an interesting 'gotcha' that we need to deal with: They are 'true open drain' connections only, and can't do push-pull output. We _can_ specify push-pull mode in software, but the hardware can't actually do it. 
+
+> NOTE: pin B5 is connected to the on-board LED of the STM8S103F3 module. When the pin is 'low,' the LED is on. I had intended to de-solder the LED, but I found that I like it as a visual indicator of when the LCD is being updated. I updated the LCD library to ensure that this line is set 'high' when it's idle so that the LED is normally 'off,' and blinking when we're writing to the LCD.
+
+Open drain means that the microcontroller is only capable of connecting the pin to ground, but not to Vcc. We can therefore transmit a 'low,' but not a 'high' via these outputs.
+
+Fortunately, we don't have to supply any significant amounts of current to control the data pins on the LCD, and so we can use an external pullup resistor with these pins in order that the voltage goes 'high' if the GPIO pin isn't set 'low'. Here's the general idea (though we're using this with an output to the LCD, and not as an input with a button):
+
+![](https://user-images.githubusercontent.com/57373245/101935737-c1f61900-3b9c-11eb-8ea7-57ac9f70779c.jpg)
