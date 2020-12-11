@@ -15,6 +15,8 @@ We know that we want each count to equal 1 microsecond, and that we want to over
 
 > 250 = 16000000Hz / pre \* .00025s      pre = 16
 
+> NOTE: We can only use prescaler values that are powers of 2. So, if our F\_CPU is something like 20MHz instead of 16, then there is no valid combination of settings that will get us a timer4 counter increment of 1us exactly.
+
 We find that, in order to get a non-fractional period within the 0-255 range, we need a prescaler of 16, and our period of 250. This will give us a configuration that increments the TIM4 counter every microsecond, and overflows/interrupts every 250us. 
 
 ```c
