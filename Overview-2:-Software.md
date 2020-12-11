@@ -20,13 +20,15 @@ We'll be installing/configuring a bunch of stuff, but before we do, let's take a
 
 This isn't so much a tool, as a collection of tools bundled together. It provides a baseline set of functions necessary to compile code. Things like 'make' are provided, which we'll be using directly on our STM8 project, as well as a bunch of other stuff that we'll use to build the tools that we WILL need. This one's easy:
 
-```
+```shell
 apt install build-essential
 ```
 
+I also had to add the source code repos to my Ubuntu configuration. Go to the 'Software & Updates' tool, and tick the 'source code' box.
+
 ### 2\. SDCC Compiler
 
-The compiler (and its included tools and libraries) are what take our C code and convert it into a binary machine language firmware file that will run on our STM8. There are lots of different compilers out there (such as the famous gcc CNU C Compiler), however, most don't support the STM8. SDCC does, in versions >= 3.7.0. Ubuntu has a package available which can be installed via 'apt install sdcc'. However, this version is several revisions out of date, and later versions of SDCC offer reduced output file sizes and better optimization. We'll install version 4.0.4.
+The compiler (and its included tools and libraries) are what take our C code and convert it into a binary machine language firmware file that will run on our STM8. There are lots of different compilers out there (such as the famous gcc CNU C Compiler), however, most don't support the STM8. SDCC does, in versions >= 3.7.0. Ubuntu has a package available which can be installed via 'apt install sdcc'. However, this version is several revisions out of date, and later versions of SDCC offer reduced output file sizes and better optimization. We'll install version 4.0.7.
 
 > Note: SDCC includes a debugger, sdcdb. I haven't used it though, but it looks like it does debugging on an emulator on your pc. We'll set up gdb and openocd so that we can do actual on-chip debugging.
 
@@ -41,6 +43,10 @@ Binary 4.0 build:
 
 https://sourceforge.net/projects/sdcc/files/sdcc-linux-amd64/4.0.0/ (copy the 'share' and 'bin' directories to /usr)
 
+(or, if you want to be bold, get the latest snapshot build here: https://sourceforge.net/projects/sdcc/files/snapshot_builds/)
+
+I went with the 4.0.7 snapshot build 11994
+
 ### 3\. GNU binutils
 
 Binutils is a collection of smaller tools, used for manipulating our firmware. It's not absolutely necessary, however, it provides us with the GNU debugger - gdb - a _fantastically_ helpful utility for us to use to examine our code while it's running. Far FAR more powerful than using printf's scattered through our code - and it doesn't use up the flash space that the printf function and UART functions would need. Furthermore, it means we don't need our serial UART tied up for debugging so we can use those pins (or that peripherial) for other stuff.
@@ -49,7 +55,57 @@ It's very much worth your time to watch some videos introducing GDB, and learn h
 
 We need to patch binutils to support the STM8, and build it ourself, though.
 
+I downloaded the source from here:
+
 https://sourceforge.net/projects/stm8-binutils-gdb/files/
+
+I also installed a bunch of library dependencies by:
+
+```
+$ sudo apt build-dep binutils
+```
+
+I'm using a fresh install of Ubuntu with only the fresh-install provided packages, so, on my system this installed about 2GB of various libraries, tools and other stuff. Great. No doubt, much of these prerequisites are common to a lot of other source-builds that I'll be doing.
+
+And, I want to build the binaries with the prefix 'stm8-', so that they don't overwrite the 'standard' binutils that are already installed on my system. So, I edited the 'configure\_binutils.sh' file, and changed the last line to 
+
+```shell
+$ ./configure --host=$_HOST --target=stm8-none-elf32 $_PREFIX --enable-tui=yes --program-prefix=stm8-
+```
+
+I'm getting some complaints about a missing 'termcap.h' file. Which library provides this?
+
+```shell
+$ apt install apt-file
+$ apt-file update
+$ apt-file search termcap.h
+elks-libc: /usr/lib/bcc/include/termcap.h  
+libnbcompat-dev: /usr/include/nbcompat/termcap.h 
+libncurses-dev: /usr/include/ncursesw/termcap.h 
+libncurses-dev: /usr/include/termcap.h
+$ apt install libncurses-dev
+```
+
+...and now I find I'm missing 'gawk.'
+
+install, make clean; make - and another missing dependency. Lather, rinse, repeat.... In the interests of brevity, these are all the packages I had to install:
+
+```shell
+sudo apt build-dep binutils 
+sudo apt install gawk libncurses-dev python libpython3-all-dev libpython-all-dev libbabeltrace-dev liblzma-dev libmpfr-dev
+```
+
+> NOTE: I _HATE_ python, and all its various versions and libraries and mutual incompatibilities. Hate hate HATE
+
+then I followed the instructions by running the following:
+
+```shell
+$ ./patch_binutils.sh
+$ ./configure_binutils.sh
+$ cd binutils-2.30 
+$ make 
+$ make install 
+```
 
 ### 4\. OpenOCD
 
