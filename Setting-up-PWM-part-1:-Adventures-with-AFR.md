@@ -1,5 +1,7 @@
 ## Setting up PWM on our board
 
+> ### _EDIT: This is a bad idea. While it DOES work (and I'll leave this page up as a reference for configuring AFR's), the only pin I have available for use is C7: SPI\_MISO. I'm using SPI in write-only mode, so I'm not using MISO (only MOSI), but I guess the STM8 disables the entire SPI if I try to re-assign MISO in the AFR. I_ CAN _however, use MISO in GPIO mode without  wiggin out the SPI so I'll use C7 as slave select, freeing up A3. A3 works as a timer 2 output, so I should be able to do PWM with that pin, and it doesn't require messing around with AFR's to do so._
+
 ### part 1: Adventures with AFR
 
 I decided to try to implement a PWM function as well as the sin/triangle/square wave outputs supported by the AD9833. However, the 9833 itself doesn't support variable duty-cycle features that we'd need to do PWM. I suppose I could try to 'bitbang' it by precisely continuously changing the frequency, and/or precisely modulating the 'reset' bit, but that seems like a lot of work and I'm dubious about what the results would even look like. But, the STM8 can do PWM, so, let's use one of the (very few) remaining pins to try to do some PWM.
@@ -26,7 +28,7 @@ Before we start mucking around in opt, it's probably a good idea to make a backu
 
 Nowm what are our options for setting these bits? A few things come to mind as possiblities:
 
-1.  stm8flash - this tool can read and write to 'opt', in an 'offline' mode. It really doesn't hold our hand at all while we do it, though. We'd need to manually construct a binary image of the entire memory range, and flash the whole thing. The best way to accomplish this would be to read the existing OPT bytes, hexedit the bits we're interested in the bin file, and then flash it back. 
+1.  stm8flash - this tool can read and write to 'opt', in an 'offline' mode. It really doesn't hold our hand at all while we do it, though. We'd need to manually construct a binary image of the entire memory range, and flash the whole thing. The best way to accomplish this would be to read the existing OPT bytes, hexedit the bits we're interested in the bin file, and then flash it back.
 2.  openocd/gdb - directly change the bits on a running board in ICP mode, as described in the datasheet by accessing the EEPROM addresses through SWIM
 3.  Within our application code. (so called 'IAP mode'. ) We can write a routine that reads this memory address, and modifies the bits that we need to modify. I decided against this approach for a couple reasons:
     1.  We only need to set the bits once, and they'll stay set. No sense in using up code space in flash for a routine that will never actually be used. Though I suppose we could compile, flash, and run it once, then remove it. Seems clumsy though.
