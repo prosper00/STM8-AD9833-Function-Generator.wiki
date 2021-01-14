@@ -1,6 +1,6 @@
 ## Setting up PWM on our board
 
-> ### _EDIT: This is a bad idea. While it DOES work (and I'll leave this page up as a reference for configuring AFR's), the only pin I have available for use is C7: SPI\_MISO. I'm using SPI in write-only mode, so I'm not using MISO (only MOSI), but I guess the STM8 disables the entire SPI if I try to re-assign MISO in the AFR. I_ CAN _however, use MISO in GPIO mode without  wiggin out the SPI so I'll use C7 as slave select, freeing up A3. A3 works as a timer 2 output, so I should be able to do PWM with that pin, and it doesn't require messing around with AFR's to do so._
+> ### _EDIT: This is a bad idea. Using pin C7 this way disables SPI (which I need to control the AD9833). Instead, I've reassigned the pins so that I can do PWM without needing to mess with AFR's. I'm leaving this page up as a reference however._
 
 ### part 1: Adventures with AFR
 
