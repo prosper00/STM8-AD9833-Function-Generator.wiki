@@ -12,7 +12,7 @@ So, in order to effectively read a value from a potentiometer and set a desired 
 *   A logarithmic response is desirable, though I'm using a linear pot (so implement a curve in software)
 *   1 full turn of the pot is probably not enough to give the precision needed over the full range, so, multiple ranges must be implemented (i.e. range 1 is 0-100Hz, range 2 is 0-1000Hz, etc.) (I need to think about what ranges would make sense, eg. do I want a 0-100Hz and 0-1000Hz, or a 0-100Hz and a 100-1000Hz?)
 *   The setting must be filtered for stability. Constant 'flickering' by a few digits would cause spurious outputs as we're constantly re-programming the AD9833. Hardware filtering will be implemented, but this alone will not resolve the problem. (cheap pots and power supply noise)
-*   Better precision than 10-bits precision would be appreciated
+*   Better precision than 10-bits would be appreciated
 *   Controls must respond to input in \<100ms (ideally \<10ms)
 
 ### Configuring the ADC
@@ -21,7 +21,7 @@ Before we do anything else, we have to enable the ADC. Because we're currently o
 
 > NOTE: The STM8 only has one actual ADC, and 5 different pins that we can 'connect' to the ADC. Therefore it's impossible to read multiple pots simultaneously, though we could rapidly switch between reading pot 1 and pot 2. Right now we only have one pot connected, so we don't need to worry about scanning multiple channels and switching between them, In the future, we might incorporate a second pot for other things, so, this may need enhancement in the future.
 
-Not too much commentary here. We're setting up the ADC to continuously scan our potentiometer pin at 2.67MHz. The speed of the ADC is set by scaling the main CPU clock, and here we're dividing 16MHz by 6. According to the datasheet, the ADC performs most accurately at less than 4MHz.
+Not too much commentary here. We're setting up the ADC to continuously scan our potentiometer pin, at and ADC clockrate of 2.67MHz. The speed of the ADC is set by scaling the main CPU clock, and here we're dividing 16MHz by 6. According to the datasheet, the ADC performs most accurately at 4MHz or less. (it takes 14 ADC clocks for a single reading).
 
 Otherwise, we're disabling most other ADC features like interrupts and schmitt triggering.
 
@@ -56,11 +56,11 @@ I'm using a cheap POT, and a relatively noisy power supply, so I find my ADC rea
 
 But, we can do even better than that. Rather than adding up (say) 32 samples, and then dividing by 32 to get an average, we can take a LOT of readings and divide them by a smaller amount to get an oversampled value with effectively more bits worth of resolution than the 10-bits our ADC is capable of. I found a cool appnote that describes this in greater detail, here: http://ww1.microchip.com/downloads/en/appnotes/doc8003.pdf
 
-In the end, I decided to take 1024 readings, and divide them by 256. This provides a 12-bit reading, and there are plenty of extra samples to filter out the noise on my board. I mostly arrived at these numbers by trial and error. At 1024 reads, this takes about 5ms, so, sufficiently fast enough for this application. (2,666,666Hz clock / 1024 scans / 14 clocks per scan = 186 scans/second, or 5.4ms)
+In the end, I decided to take 1024 readings, and divide them by 256. This provides a 12-bit reading, and there are plenty of extra samples to filter out the noise on my board. I mostly arrived at these numbers by trial and error. At 1024 reads, this takes about 5ms. Sufficiently fast for this application. (2,666,666Hz clock / 1024 scans / 14 clocks per scan = 186 filtered reads/second, or 5.4ms)
 
 In the end, I square the results which returns a final range of 0-16.7M, but, more importantly, it changes the response to the dial to an exponential curve.
 
-> NOTE: I also implemented a hardware filter on my potentiometer. It'll be in the schematics - a 100nF cap connected between the middle pin of my pot and ground. This does mean that the pot 'drifts' for some microseconds after a change, before it settles. But it also helps to filter out rapid small changes (like noise). By itself, it's insufficient, but combined with the oversampling and averaging I've implemented in software, I'm getting satisfactory results.
+> NOTE: I also implemented a hardware filter on my potentiometer. It'll be in the schematics - a 100nF cap connected between the middle pin (output) of the pot and ground, and a 1mH inductor between VCC and one side of the pot. The other side of the pot goes to gnd. This does mean that the pot 'drifts' for some microseconds after a change, before it settles. But it also helps to filter out rapid small changes (like noise). By itself, it's insufficient, but combined with the oversampling and averaging I've implemented in software, I'm getting satisfactory results.
 
 ```c
 uint32_t ReadPot(void)
