@@ -2,7 +2,7 @@ Now that we've completed our delay\_ms to our satisfaction, let's throw it all a
 
 I don't want to generate an interrupt every microsecond, and increment a counter like we do for our time\_ms tick. That would drive a lot of interrupt overhead, and isn't necessary to do what I want. What I'll do instead is this:
 
-*   Setup TIM4 such that it's counter increments every microsecond
+*   Setup TIM4 such that its counter increments every microsecond
 *   Set TIM4 to overflow every 250 counts
 *   Call our ISR every time TIM4 overflows (so, every 250us)
 *   Create a delay\_us function
@@ -11,13 +11,11 @@ I don't want to generate an interrupt every microsecond, and increment a counter
 
 ### Configuring TIM4
 
-We know that we want each count to equal 1 microsecond, and that we want to overflow every 250 microseconds. This means we need 'p' to equal 250. Let's re-run our equation from the previous page to figure out our prescaler value at F\_CPU of 16MHz:
-
-> 250 = 16000000Hz / pre \* .00025s      pre = 16
+We know that we want each count to equal 1 microsecond, and that we want to overflow every 250 microseconds. 1us increments means we need to run TIM4 at 1MHz. If our main clock is 16MHz, then we need to prescale it by 16.
 
 > NOTE: We can only use prescaler values that are powers of 2. So, if our F\_CPU is something like 20MHz instead of 16, then there is no valid combination of settings that will get us a timer4 counter increment of 1us exactly.
 
-We find that, in order to get a non-fractional period within the 0-255 range, we need a prescaler of 16, and our period of 250. This will give us a configuration that increments the TIM4 counter every microsecond, and overflows/interrupts every 250us. 
+We want to count 250 of these 1us increments, and then generate an interrupt and reset the counter.
 
 ```c
   TIM4_TimeBaseInit(TIM4_PRESCALER_16, 250); //TimerClock = 16000000 / 16 / 250 = 4000Hz
