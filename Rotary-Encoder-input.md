@@ -37,7 +37,7 @@ INTERRUPT_HANDLER(EXTI_PORTD_IRQHandler, 6)
 		encoder_btn_event=1;
 		
 	if(!GPIO_ReadInputPin(ENCODER_1)) {
-	if((!GPIO_ReadInputPin(ENCODER_2))) direction++;
+	   if((!GPIO_ReadInputPin(ENCODER_2))) direction++;
 		else direction--;
 	}//if
 }//INTERRUPT_HANDLER(EXTI_PORTD_IRQHandler, 6)
