@@ -20,35 +20,39 @@ There are 3 main ways of reading a rotary encoder:
 Which method to use depends on a lot of factors, and the nature of the input expected. Ultimately, I decided to implement debouncing in hardware, and use an interrupt to receive data from the user. Hardware debouncing is pretty trivial to implement, involving a resistor and a capacitor for each pin on the encoder (or two resistors in my case, because I'm doing the pullup externally too. Conceivably, using built-in pullup would work, but I have more control over the RC time constant if I select my own resistors to use). The RC values I used seem to work well. Each detent of my encoder registers one - and only one - interrupt.
 
 First, I configured the GPIO input pins, ensuring that one of them triggers an interrupt:
-`GPIO_Init(ENCODER_1,GPIO_MODE_IN_FL_IT);    //interrupt on ENCODER_1 only.`
-`GPIO_Init(ENCODER_2,GPIO_MODE_IN_FL_NO_IT);`
-`disableInterrupts();`
-`EXTI_SetExtIntSensitivity(EXTI_PORT_GPIOD, EXTI_SENSITIVITY_FALL_ONLY);`
-`enableInterrupts();`
-
+```c
+GPIO_Init(ENCODER_1,GPIO_MODE_IN_FL_IT);    //interrupt on ENCODER_1 only.
+GPIO_Init(ENCODER_2,GPIO_MODE_IN_FL_NO_IT);
+disableInterrupts();
+EXTI_SetExtIntSensitivity(EXTI_PORT_GPIOD, EXTI_SENSITIVITY_FALL_ONLY);
+enableInterrupts();
+```
 
 Second, I configured the interrupt handler. This handler is shared for all inputs on port D, so, there's an 'if' statement to determine which pin triggered the interrupt. Reading the (debounced) encoder is really trivial - each time an interrupt is triggered, look at the other encoder pin. If it's '1', then we're turning clockwise. Otherwise, we're going counterclockwise.
 
-`INTERRUPT_HANDLER(EXTI_PORTD_IRQHandler, 6)`
-`{`
-	`if (!GPIO_ReadInputPin(ENCODER_BTN))`
-		`encoder_btn_event=1;`
+```c
+INTERRUPT_HANDLER(EXTI_PORTD_IRQHandler, 6)
+{
+	if (!GPIO_ReadInputPin(ENCODER_BTN))
+		encoder_btn_event=1;
 		
-	`if(!GPIO_ReadInputPin(ENCODER_1)) {`
-		`if((!GPIO_ReadInputPin(ENCODER_2))) direction++;`
-		`else direction--;`
-	`}//if`
-`}//INTERRUPT_HANDLER(EXTI_PORTD_IRQHandler, 6)`
+	if(!GPIO_ReadInputPin(ENCODER_1)) {
+	if((!GPIO_ReadInputPin(ENCODER_2))) direction++;
+		else direction--;
+	}//if
+}//INTERRUPT_HANDLER(EXTI_PORTD_IRQHandler, 6)
+```
 
 Lastly, I created a function to process all the inputs collected by the interrupt routine ever hundred milliseconds. This routine is called from the main loop as often as possible, and would be a good place to implement a software polled-only input method, instead of an interrupt. As it is, this routine is just used for input scaling, so that faster encoder movements generate a proportionately higher input. Right now, I'm just taking the reported number, and cubing it. This means that slow encoder movements only increment our frequency by 1Hz, but when you twist the dial really quickly, frequency is increased by a few kHz, thus giving high resolution and accuracy, but not requiring a million turns to get to a MHz.
 
-`int enc_read(void) {`
-	`#define POLLRATE 100 //ms`
-	`int Delta = 0;`
-	`if((millis() - encoder_polled) > POLLRATE){ encoder_polled = millis();`
-		`Delta=direction*direction*direction; //cubic scaling. Still seems a bit too slow. A better curve is needed.`
-		`direction=0; //reset ISR counter`
-	`}//if`
-`return Delta; `
-`}//int enc_read(void)`
-
+```c
+int enc_read(void) {
+	#define POLLRATE 100 //ms
+	int Delta = 0;
+	if((millis() - encoder_polled) > POLLRATE){ encoder_polled = millis();
+		Delta=direction*direction*direction; //cubic scaling. Still seems a bit too slow. A better curve is needed.
+	direction=0; //reset ISR counter
+	}//if
+return Delta; 
+}//int enc_read(void)
+```
